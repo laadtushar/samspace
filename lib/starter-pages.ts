@@ -1,3 +1,4 @@
+import { ABROAD_SLUG } from "@/lib/footer-pages";
 import { CRISIS_SUPPORT_ABROAD } from "@/lib/starter-posts";
 
 /**
@@ -29,7 +30,7 @@ export interface StarterPage {
 
 export const STARTER_PAGES: StarterPage[] = [
   {
-    slug: "therapy-for-indians-abroad",
+    slug: ABROAD_SLUG,
     title: "Therapy with someone who already understands home",
     seoTitle: "Indian Therapist Online for Indians Living Abroad",
     seoDescription:
