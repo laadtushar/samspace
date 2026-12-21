@@ -877,13 +877,12 @@ describe("the sliding scale is quoted consistently", () => {
   const code = (src: string) =>
     src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-  it("marks the cheapest rate as the student one", async () => {
-    const { defaultContent } = await import("@/lib/content");
-    const amounts = defaultContent.slidingScale.map((r) =>
-      Number(r.match(/₹(\d+)/)?.[1] ?? 0)
-    );
-    expect(defaultContent.slidingScale[0]).toContain("(Student)");
-    expect(Math.min(...amounts)).toBe(amounts[0]);
+  it("ships no concessional rate, and no copy that mentions one", async () => {
+    const { defaultContent, resolveContentTokens } = await import("@/lib/content");
+    expect(defaultContent.slidingScale).toEqual(["₹800", "₹900", "₹1000"]);
+    for (const { answer } of resolveContentTokens(defaultContent).faq.items) {
+      expect(answer).not.toMatch(/student rate|rate is reserved/i);
+    }
   });
 
   it("ships the same scale to the server and to the intake form", async () => {

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { swapsFor, applySwaps } from "@/lib/price-swap";
 import { pricingFor } from "@/lib/pricing";
-import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { defaultRule, type CountryRule } from "@/lib/country-pricing";
 import type { FxRate } from "@/lib/convert";
 
@@ -13,7 +12,8 @@ import type { FxRate } from "@/lib/convert";
  * sections below. Everything here is about the figures agreeing.
  */
 
-const SCALE = [...DEFAULT_SLIDING_SCALE];
+// A scale with a concessional row: not the shipped default, still supported.
+const SCALE = ["₹500 (Student)", "₹800", "₹900", "₹1000"];
 const AED: FxRate = {
   currency: "AED",
   perRupee: 0.0415,

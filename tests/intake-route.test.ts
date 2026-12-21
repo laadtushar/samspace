@@ -83,6 +83,15 @@ const valid = {
   slidingScale: "₹800",
 };
 
+/** A dashboard scale with a concessional row; the shipped one has none. */
+async function offerStudentRate() {
+  const { defaultContent, resolveContentTokens } = await import("@/lib/content");
+  siteContent.mockResolvedValue({
+    ...resolveContentTokens(defaultContent),
+    slidingScale: ["₹500 (Student)", "₹800", "₹900", "₹1000"],
+  });
+}
+
 beforeEach(() => {
   siteContent.mockReset().mockImplementation(async () => {
     const { defaultContent, resolveContentTokens } = await import("@/lib/content");
@@ -163,6 +172,7 @@ describe("POST /api/intake", () => {
   });
 
   it("refuses the student rate without confirmation, and stores nothing", async () => {
+    await offerStudentRate();
     const res = await POST(post({ ...valid, slidingScale: "₹500 (Student)" }));
     const body = await res.json();
     expect(res.status).toBe(400);
@@ -171,6 +181,7 @@ describe("POST /api/intake", () => {
   });
 
   it("accepts the student rate once confirmed and records the confirmation", async () => {
+    await offerStudentRate();
     const res = await POST(
       post({ ...valid, slidingScale: "₹500 (Student)", studentConfirmed: true })
     );
@@ -246,6 +257,25 @@ describe("the chosen rate is one the practice offers", () => {
     expect(recordSubmission).not.toHaveBeenCalled();
   });
 
+  it("refuses the old student rate on the shipped scale, confirmed or not", async () => {
+    // A form opened before the change can still send it.
+    const res = await POST(
+      post({ ...valid, slidingScale: "₹500 (Student)", studentConfirmed: true })
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: expect.stringContaining("not one currently offered"),
+    });
+    expect(recordSubmission).not.toHaveBeenCalled();
+  });
+
+  it("accepts every rate on the shipped scale", async () => {
+    for (const rate of ["₹800", "₹900", "₹1000"]) {
+      const res = await POST(post({ ...valid, slidingScale: rate }));
+      expect(res.status, rate).toBe(200);
+    }
+  });
+
   it("refuses a rate that is merely close to a real one", async () => {
     // "₹800" is offered; "₹8000" and "₹80" are not, and a substring check would
     // have let at least one of them through.
@@ -256,6 +286,7 @@ describe("the chosen rate is one the practice offers", () => {
   });
 
   it("refuses the student rate claimed without its confirmation", async () => {
+    await offerStudentRate();
     // Unchanged behaviour, retested here because the rate check runs first now
     // and must not have swallowed it.
     const res = await POST(
@@ -268,6 +299,7 @@ describe("the chosen rate is one the practice offers", () => {
   });
 
   it("accepts the student rate with it", async () => {
+    await offerStudentRate();
     const res = await POST(
       post({ ...valid, slidingScale: "₹500 (Student)", studentConfirmed: true })
     );
