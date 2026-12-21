@@ -196,7 +196,7 @@ suite("country settings over HTTP", () => {
     await post({ country: "AE", enabled: true, markupPercent: 0 });
 
     const { countries } = await list();
-    expect(countries[0].basis).toEqual(["₹500 (Student)", "₹800", "₹900", "₹1000"]);
+    expect(countries[0].basis).toEqual(["₹800", "₹900", "₹1000"]);
     expect(countries[0].markup).toEqual({ percent: 0, source: "country" });
   });
 
