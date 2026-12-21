@@ -1,3 +1,4 @@
+import { CONSENT_MAX } from "@/lib/consent";
 import { REFERRAL_KEYS, REFERRAL_DETAIL_MAX } from "@/lib/referral";
 import { z } from "zod";
 import { safeWhatsappLink } from "@/lib/whatsapp";
@@ -31,6 +32,19 @@ export const intakeSchema = z.object({
   concerns: trimmed(5000).min(1, "Please describe your concerns"),
   slidingScale: trimmed(60).min(1, "Please select a rate"),
   studentConfirmed: z.boolean().optional().default(false),
+  /*
+    Asked before anything about someone's health is stored. A request without it
+    is refused, and the wording shown travels with it so the record says what
+    was agreed to. A form loaded before the question existed has neither.
+  */
+  consent: z.literal(true, {
+    error: "Please tick the consent box. If you don't see one, reload the page.",
+  }),
+  consentText: z
+    .string({ error: "Please reload the page and tick the consent box." })
+    .trim()
+    .min(1)
+    .max(CONSENT_MAX),
   scheduling: z.enum(["booked", "skipped", ""]).optional().default(""),
   /*
     Optional. A fixed list rather than free text so the answers can be counted;
@@ -219,6 +233,7 @@ export const siteContentSchema = z.object({
     intro: trimmed(1500),
     assurances: z.array(trimmed(120)).max(6),
     footnote: trimmed(300),
+    consent: trimmed(CONSENT_MAX).optional().default(""),
   }),
   sessionStructure: z.object({
     heading: trimmed(200),

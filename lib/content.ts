@@ -53,6 +53,8 @@ export interface IntakeSubmission {
   heardFrom?: string;
   /** Free text given with "Somewhere else". */
   heardFromDetail?: string;
+  /** The consent wording they ticked. Absent before the form asked. */
+  consentText?: string;
   /**
    * ISO 4217 of the money the figure was shown in, when that was not rupees.
    *

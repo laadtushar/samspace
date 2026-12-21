@@ -5,6 +5,9 @@ import { botIdClientMounted } from "@/lib/bot-check";
 import MotionPreferences from "@/components/MotionPreferences";
 import ProductAnalytics from "@/components/ProductAnalytics";
 import VercelInsights from "@/components/VercelInsights";
+import { PrivacyProvider } from "@/components/PrivacyLink";
+import { PRIVACY_SLUG } from "@/lib/consent";
+import { getCachedPublishedPages } from "@/lib/pages";
 import {
   SITE_URL,
   SITE_NAME,
@@ -153,6 +156,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const head = await headContent();
+  const privacyHref = await getCachedPublishedPages()
+    .then((pages) =>
+      pages.some((p) => p.slug === PRIVACY_SLUG) ? `/${PRIVACY_SLUG}` : null
+    )
+    .catch(() => null);
   const price = pricingFrom(head);
   const sessionLength = head.sessionLength || "45–50 minutes";
 
@@ -278,7 +286,9 @@ const jsonLd = {
       <body
         className={`${cormorant.variable} ${dmSans.variable} font-sans bg-cream text-forest antialiased`}
       >
-        <MotionPreferences>{children}</MotionPreferences>
+        <PrivacyProvider href={privacyHref}>
+          <MotionPreferences>{children}</MotionPreferences>
+        </PrivacyProvider>
         <VercelInsights />
         <ProductAnalytics />
       </body>

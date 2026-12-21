@@ -1,3 +1,4 @@
+import { DEFAULT_CONSENT } from "@/lib/consent";
 import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 
 /**
@@ -87,6 +88,8 @@ export interface SiteContent {
     intro: string;
     assurances: string[];
     footnote: string;
+    /** The sentence beside the consent checkbox; recorded with each submission. */
+    consent: string;
   };
   /**
    * What a first session actually looks like.
@@ -319,6 +322,7 @@ export const defaultContent: SiteContent = {
       "🔒 All information remains confidential",
     ],
     footnote: "This form helps me understand your needs and check availability.",
+    consent: DEFAULT_CONSENT,
   },
   sessionStructure: {
     heading: "What actually happens in a first session",

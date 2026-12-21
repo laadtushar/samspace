@@ -23,6 +23,8 @@ import { swapsFor, applySwaps } from "@/lib/price-swap";
 import { isStudentRate, DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { REFERRAL_SOURCES, REFERRAL_DETAIL_MAX } from "@/lib/referral";
 import { setPrivateSurface, track } from "@/lib/analytics";
+import { consentWording } from "@/lib/consent";
+import { usePrivacyHref } from "./PrivacyLink";
 
 interface IntakeData {
   name: string;
@@ -37,6 +39,7 @@ interface IntakeData {
   concerns: string;
   slidingScale: string;
   studentConfirmed: boolean;
+  consent: boolean;
   scheduling: string;
 }
 
@@ -56,6 +59,7 @@ const initialData: IntakeData = {
   concerns: "",
   slidingScale: "",
   studentConfirmed: false,
+  consent: false,
   scheduling: "",
 };
 
@@ -128,6 +132,7 @@ export default function IntakeFormModal({
     intro: string;
     assurances: string[];
     footnote: string;
+    consent?: string;
   };
 }) {
   /*
@@ -141,7 +146,9 @@ export default function IntakeFormModal({
     intro: intakeForm?.intro || "",
     assurances: intakeForm?.assurances ?? [],
     footnote: intakeForm?.footnote || "",
+    consent: consentWording(intakeForm),
   };
+  const privacyHref = usePrivacyHref();
   // Default params only apply to `undefined`; an empty array (e.g. admin cleared
   // all options) would otherwise leave no price buttons and block submission.
   const slidingScale =
@@ -341,6 +348,10 @@ export default function IntakeFormModal({
       setError("Please confirm you're currently a student, or pick another rate");
       return;
     }
+    if (!data.consent) {
+      setError("Please tick the consent box to send the form");
+      return;
+    }
     setIsLoading(true);
     setError("");
     try {
@@ -355,6 +366,7 @@ export default function IntakeFormModal({
         */
         body: JSON.stringify({
           ...data,
+          consentText: copy.consent,
           ...(pricing && !pricing.native
             ? { displayCurrency: pricing.currency }
             : {}),
@@ -999,6 +1011,34 @@ export default function IntakeFormModal({
                             All information you share will remain confidential and used only for therapeutic purposes.
                           </p>
                         </div>
+
+                        {/*
+                          A real checkbox, shown: agreeing to have health
+                          information kept should look like a choice. The
+                          notice link sits outside the label, so following it
+                          does not tick the box.
+                        */}
+                        <label className="flex items-start gap-3 cursor-pointer mt-4">
+                          <input
+                            type="checkbox"
+                            checked={data.consent}
+                            onChange={(e) => update("consent", e.target.checked)}
+                            className="mt-0.5 w-5 h-5 flex-shrink-0 accent-clay cursor-pointer"
+                          />
+                          <span className="font-sans text-xs text-forest/70 leading-relaxed">
+                            {copy.consent}
+                          </span>
+                        </label>
+                        {privacyHref && (
+                          <a
+                            href={privacyHref}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-block font-sans text-xs text-forest/55 hover:text-forest underline underline-offset-2 ml-8 mt-1"
+                          >
+                            Read the privacy notice
+                          </a>
+                        )}
                       </div>
                     )}
                   </motion.div>

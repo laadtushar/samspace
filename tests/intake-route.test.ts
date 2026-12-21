@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { DEFAULT_CONSENT } from "@/lib/consent";
 
 /**
  * Contract tests for the intake endpoint.
@@ -81,6 +82,8 @@ const valid = {
   whatsapp: "9999999999",
   concerns: "Exam stress and trouble sleeping.",
   slidingScale: "₹800",
+  consent: true,
+  consentText: DEFAULT_CONSENT,
 };
 
 /** A dashboard scale with a concessional row; the shipped one has none. */
@@ -322,5 +325,32 @@ describe("the chosen rate is one the practice offers", () => {
     siteContent.mockResolvedValue({ slidingScale: [] });
     const res = await POST(post({ ...valid, slidingScale: "₹777" }));
     expect(res.status).toBe(200);
+  });
+});
+
+describe("POST /api/intake — consent", () => {
+  it("stores nothing without the box ticked", async () => {
+    for (const consent of [undefined, false, "true"]) {
+      const res = await POST(post({ ...valid, consent }));
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toMatch(/consent box/);
+    }
+    expect(recordSubmission).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("records the wording that was agreed to", async () => {
+    const res = await POST(post(valid));
+    expect(res.status).toBe(200);
+    const [stored] = recordSubmission.mock.calls[0];
+    expect(stored.consentText).toBe(DEFAULT_CONSENT);
+    expect(stored).not.toHaveProperty("consent");
+  });
+
+  it("refuses wording that is no longer the one in force", async () => {
+    const res = await POST(post({ ...valid, consentText: "An older sentence." }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/wording has changed/);
+    expect(recordSubmission).not.toHaveBeenCalled();
   });
 });

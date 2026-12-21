@@ -129,6 +129,9 @@ interface Submission {
   scheduling?: string;
   heardFrom?: string;
   heardFromDetail?: string;
+  consentAt?: string;
+  consentText?: string;
+  clientId?: string | null;
 }
 
 /** The editor keeps tags as raw text so a half-typed comma list isn't destroyed. */
@@ -959,6 +962,58 @@ export default function AdminPage() {
     }
   };
 
+  /**
+   * Erasure on request. Typing the email is the confirmation: this cannot be
+   * undone, and a row of similar names is easy to click wrong.
+   */
+  const eraseClient = async (client: { id: string; name: string; email: string }) => {
+    const typed = window.prompt(
+      `Delete ${client.name} for good?\n\n` +
+        "This removes their record, every form they sent and all their sessions, " +
+        "upcoming ones included. It cannot be undone.\n\n" +
+        "Copies in your email, your calendar and the booking service are not removed.\n\n" +
+        "Type their email address to confirm:"
+    );
+    if (typed === null) return;
+    const email = client.email.toLowerCase();
+    if (typed.trim().toLowerCase() !== email) {
+      setClientsError("The email didn't match, so nothing was deleted.");
+      return;
+    }
+    setSavingClient(client.id);
+    setClientsError("");
+    try {
+      const res = await apiFetch("/api/admin/clients", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: client.id, email: client.email }),
+      });
+      if (!res.ok) throw new Error(await errorMessage(res, "Could not delete"));
+      // Everything already on screen about them goes too.
+      setClients((list) => list.filter((c) => c.id !== client.id));
+      setSubmissions((list) =>
+        list.filter(
+          (s) => s.clientId !== client.id && s.email.toLowerCase() !== email
+        )
+      );
+      setSessions((list) => list.filter((x) => x.client_id !== client.id));
+      setClientHistory((h) => {
+        const rest = { ...h };
+        delete rest[client.id];
+        return rest;
+      });
+      setOpenClient(null);
+    } catch (err) {
+      if (err instanceof SessionExpired) {
+        endSession();
+        return;
+      }
+      setClientsError(err instanceof Error ? err.message : "Could not delete");
+    } finally {
+      setSavingClient(null);
+    }
+  };
+
   /** Saves one field. The row updates from what the server returns, not from
    *  what was typed, so the screen always shows what was actually stored. */
   const saveClient = async (id: string, fields: Record<string, string>) => {
@@ -1112,6 +1167,8 @@ export default function AdminPage() {
       "scheduling",
       "heardFrom",
       "heardFromDetail",
+      "consentAt",
+      "consentText",
     ];
     // Anything a stranger typed can land in a spreadsheet cell. A value opening
     // with =, +, - or @ is read as a formula by Excel and Sheets, so =HYPERLINK(..)
@@ -1469,6 +1526,10 @@ export default function AdminPage() {
                                     [
                                       "Student Confirmed",
                                       s.studentConfirmed ? "Yes" : "",
+                                    ],
+                                    [
+                                      "Consent given",
+                                      s.consentAt ? formatWhen(s.consentAt) : "",
                                     ],
                                     [
                                       "Scheduling",
@@ -2058,6 +2119,17 @@ export default function AdminPage() {
                               )}
                             </div>
 
+                            {me?.role === "owner" && (
+                              <button
+                                type="button"
+                                onClick={() => eraseClient(c)}
+                                disabled={savingClient === c.id}
+                                className="font-sans text-xs text-red-600 hover:text-red-700 underline underline-offset-2 disabled:opacity-50"
+                              >
+                                Delete this client and everything they sent
+                              </button>
+                            )}
+
                             {savingClient === c.id && (
                               <p className="font-sans text-xs text-forest/40 flex items-center gap-1.5">
                                 <Loader2 className="w-3 h-3 animate-spin" /> Saving…
@@ -2323,6 +2395,17 @@ export default function AdminPage() {
                           intakeForm: { ...(content as any).intakeForm, footnote: v },
                         })
                       }
+                    />
+                    <ContentField
+                      label="Consent sentence beside the tick box — saved with each form. Blank uses the standard wording"
+                      value={(content as any).intakeForm?.consent || ""}
+                      onChange={(v) =>
+                        setContent({
+                          ...content,
+                          intakeForm: { ...(content as any).intakeForm, consent: v },
+                        })
+                      }
+                      textarea
                     />
                   </ContentSection>
 

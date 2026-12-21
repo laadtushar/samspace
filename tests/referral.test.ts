@@ -5,6 +5,7 @@ import { REFERRAL_SOURCES, describeReferral, referralLabel } from "@/lib/referra
 const base = {
   name: "Asha", email: "asha@example.com", gender: "Female", age: "24",
   whatsapp: "9999999999", concerns: "Exam stress", slidingScale: "₹800",
+  consent: true, consentText: "I agree",
 };
 
 describe("how did you hear about us", () => {
