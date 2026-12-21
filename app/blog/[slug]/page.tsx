@@ -24,9 +24,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const stored = await getPublishedPostBySlug(params.slug);
+  const { slug } = await params;
+  const stored = await getPublishedPostBySlug(slug);
   if (!stored) return { title: "Post not found", robots: { index: false } };
 
   // The same resolution the page does — an SEO title quoting {{rate.range}}
@@ -65,10 +66,11 @@ export async function generateMetadata({
 export default async function BlogPostPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await params;
   const [stored, content, published] = await Promise.all([
-    getPublishedPostBySlug(params.slug),
+    getPublishedPostBySlug(slug),
     publicContent(),
     // Suggestions are an extra: failing to list them must not cost the post.
     getCachedPublishedPosts().catch((error) => {

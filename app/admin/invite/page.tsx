@@ -9,10 +9,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function InvitePage({
+export default async function InvitePage({
   searchParams,
 }: {
-  searchParams: { token?: string };
+  searchParams: Promise<{ token?: string }>;
 }) {
-  return <AcceptInvite token={searchParams.token ?? ""} />;
+  const { token } = await searchParams;
+  return <AcceptInvite token={token ?? ""} />;
 }

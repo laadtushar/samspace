@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const revalidateTag = vi.fn();
 vi.mock("next/cache", () => ({
-  revalidateTag: (tag: string) => revalidateTag(tag),
+  revalidateTag: (...args: unknown[]) => revalidateTag(...args),
   // Pass through: the point here is invalidation, not the caching itself.
   unstable_cache: (fn: (...a: unknown[]) => unknown) => fn,
 }));
@@ -48,7 +48,7 @@ describe("a write clears the cache it would otherwise outlive", () => {
     const { saveContent, defaultContent, CONTENT_TAG } = await import("@/lib/content");
     await saveContent(defaultContent);
     expect(statements).toHaveBeenCalled();
-    expect(revalidateTag).toHaveBeenCalledWith(CONTENT_TAG);
+    expect(revalidateTag).toHaveBeenCalledWith(CONTENT_TAG, { expire: 0 });
   });
 
   it("clears posts when one is saved", async () => {
@@ -66,13 +66,13 @@ describe("a write clears the cache it would otherwise outlive", () => {
       seoDescription: "",
       publishedAt: "",
     });
-    expect(revalidateTag).toHaveBeenCalledWith(POSTS_TAG);
+    expect(revalidateTag).toHaveBeenCalledWith(POSTS_TAG, { expire: 0 });
   });
 
   it("clears posts when one is deleted", async () => {
     const { deletePost, POSTS_TAG } = await import("@/lib/blog");
     await deletePost("a-post");
-    expect(revalidateTag).toHaveBeenCalledWith(POSTS_TAG);
+    expect(revalidateTag).toHaveBeenCalledWith(POSTS_TAG, { expire: 0 });
   });
 });
 

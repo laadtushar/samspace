@@ -273,7 +273,7 @@ describe("wiring", () => {
     for (const f of ["opengraph-image", "twitter-image"]) {
       const src = read(`app/blog/[slug]/${f}.tsx`);
       expect(src, f).toContain("export function generateImageMetadata");
-      expect(src, f).toContain("shareImageResponse(params.slug)");
+      expect(src, f).toContain("shareImageResponse(slug)");
       // .alt.txt is only read for static images; a generated one takes alt from generateImageMetadata.
       expect(existsSync(path.join(root, `app/blog/[slug]/${f}.alt.txt`)), f).toBe(false);
     }
@@ -308,4 +308,21 @@ describe.runIf(samplesDir)("share image samples", () => {
       writeFileSync(path.join(samplesDir!, `${name}.png`), await png(await renderShareCard(title)));
     }
   }, 120_000);
+});
+
+describe("the bundler the preview cards need", () => {
+  /*
+    Next 16.5.3 builds with Turbopack unless told otherwise, and a Turbopack
+    build leaves each post's opengraph-image out of the page's meta tags: every
+    shared post shows the site's generic card, with nothing failing. webpack
+    wires them up. Before removing the flag, build with a published post and
+    check that its og:image is /blog/<slug>/opengraph-image/card.
+  */
+  it("builds and serves with webpack", () => {
+    const { scripts } = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    expect(scripts.build).toContain("next build --webpack");
+    expect(scripts.dev).toContain("next dev --webpack");
+  });
 });

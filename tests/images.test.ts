@@ -133,7 +133,7 @@ suite("storing and serving the bytes", () => {
 
     const { GET } = await import("@/app/media/[id]/route");
     const res = await GET(new Request("https://example.test/media/served.webp"), {
-      params: { id: "served.webp" },
+      params: Promise.resolve({ id: "served.webp" }),
     });
 
     expect(res.status).toBe(200);
@@ -156,7 +156,7 @@ suite("storing and serving the bytes", () => {
 
     const { GET } = await import("@/app/media/[id]/route");
     const res = await GET(new Request("https://example.test/media/x.svg"), {
-      params: { id: "x.svg" },
+      params: Promise.resolve({ id: "x.svg" }),
     });
 
     const csp = res.headers.get("Content-Security-Policy") ?? "";
@@ -167,7 +167,7 @@ suite("storing and serving the bytes", () => {
   it("answers 404 for a missing image", async () => {
     const { GET } = await import("@/app/media/[id]/route");
     const res = await GET(new Request("https://example.test/media/gone.png"), {
-      params: { id: "gone.png" },
+      params: Promise.resolve({ id: "gone.png" }),
     });
     expect(res.status).toBe(404);
   });
@@ -189,7 +189,7 @@ suite("storing and serving the bytes", () => {
 
     const { GET } = await import("@/app/media/[id]/route");
     const res = await GET(new Request("https://example.test/media/any.png"), {
-      params: { id: "any.png" },
+      params: Promise.resolve({ id: "any.png" }),
     });
     expect(res.status).toBe(503);
     vi.doUnmock("@/lib/db");

@@ -13,20 +13,22 @@ import PreviewDocument from "@/components/PreviewDocument";
 // Reads the admin cookie on every request; nothing here may be prerendered.
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  return adminPreviewMetadata("page", params.slug);
+  const { slug } = await params;
+  return adminPreviewMetadata("page", slug);
 }
 
 export default async function AdminPagePreview({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const target = await adminPreview("page", params.slug);
+  const { slug } = await params;
+  const target = await adminPreview("page", slug);
   if (!target) notFound();
   return <PreviewDocument target={target} mode="admin" />;
 }

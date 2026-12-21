@@ -32,9 +32,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const stored = await getPublishedPageBySlug(params.slug);
+  const { slug } = await params;
+  const stored = await getPublishedPageBySlug(slug);
   if (!stored) return { title: "Page not found", robots: { index: false } };
 
   // Resolved as the page is, so a search title quoting a rate shows the figure.
@@ -66,10 +67,11 @@ export async function generateMetadata({
 export default async function StandalonePage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await params;
   const [stored, content] = await Promise.all([
-    getPublishedPageBySlug(params.slug),
+    getPublishedPageBySlug(slug),
     publicContent(),
   ]);
   if (!stored) notFound();

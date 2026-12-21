@@ -8,10 +8,19 @@ import { shareImageMetadata, shareImageResponse } from "@/lib/share-image/post";
 
 export const contentType = "image/png";
 
+// Drawn per request, so an edited title reaches the card without a deploy.
+// The response's own cache headers still let the CDN hold it for five minutes.
+export const dynamic = "force-dynamic";
+
 export function generateImageMetadata({ params }: { params: { slug: string } }) {
   return shareImageMetadata(params.slug);
 }
 
-export default function Image({ params }: { params: { slug: string } }) {
-  return shareImageResponse(params.slug);
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return shareImageResponse(slug);
 }

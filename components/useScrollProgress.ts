@@ -19,7 +19,7 @@ import { prefersReducedMotion } from "./spring";
  * is already complete without them.
  */
 export function useScrollProgress(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   [start, end]: [number, number],
   onProgress: (progress: number) => void
 ) {
