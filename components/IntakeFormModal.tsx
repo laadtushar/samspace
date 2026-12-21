@@ -24,7 +24,7 @@ import { isStudentRate, DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { REFERRAL_SOURCES, REFERRAL_DETAIL_MAX } from "@/lib/referral";
 import { setPrivateSurface, track } from "@/lib/analytics";
 import { consentWording } from "@/lib/consent";
-import { usePrivacyHref } from "./PrivacyLink";
+import { usePrivacyHref } from "./FooterPages";
 
 interface IntakeData {
   name: string;

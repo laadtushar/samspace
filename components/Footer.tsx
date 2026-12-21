@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 import Reveal from "./Reveal";
 import RevealObserver from "./RevealObserver";
 import SocialLinks from "./SocialLinks";
-import PrivacyFooterLink from "./PrivacyFooterLink";
+import { FooterPageLinks } from "./FooterPages";
 
 /*
   The footer renders on the blog and the other pages as well as the homepage,
@@ -43,7 +43,7 @@ export default function Footer({
           negative margin keeps the footer looking the same while giving each
           one a 40px-high area to press.
         */}
-        <nav className="flex items-center justify-center gap-3 mb-4 -my-2">
+        <nav className="flex flex-wrap items-center justify-center gap-x-3 mb-4 -my-2">
           <Link
             href="/"
             className="font-sans text-xs text-cream/70 hover:text-cream transition-colors px-3 py-3"
@@ -62,7 +62,7 @@ export default function Footer({
           >
             RSS
           </a>
-          <PrivacyFooterLink className="font-sans text-xs text-cream/70 hover:text-cream transition-colors px-3 py-3" />
+          <FooterPageLinks className="font-sans text-xs text-cream/70 hover:text-cream transition-colors px-3 py-3" />
         </nav>
         <SocialLinks instagram={instagram} linkedin={linkedin} className="mb-5" />
         <p className="font-sans text-xs leading-relaxed">
