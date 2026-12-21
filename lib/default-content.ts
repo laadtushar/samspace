@@ -1,3 +1,4 @@
+import { ICALL, VANDREVALA } from "@/lib/helplines";
 import { DEFAULT_CONSENT } from "@/lib/consent";
 import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 
@@ -360,8 +361,8 @@ export const defaultContent: SiteContent = {
     // Verbatim from the page this moved out of. Nothing added: which services to
     // name is a clinical decision, not a refactor.
     helplines: [
-      { name: "iCall", number: "9152987821", note: "" },
-      { name: "Vandrevala Foundation", number: "1860-2662-345", note: "24/7" },
+      ICALL,
+      VANDREVALA,
     ],
   },
   slidingScale: [...DEFAULT_SLIDING_SCALE],

@@ -5,6 +5,7 @@ import {
   priceRangeOf,
   fullRates,
 } from "@/lib/rates";
+import { withCurrentHelplines } from "@/lib/helplines";
 
 /**
  * Prices written once, referenced everywhere.
@@ -80,12 +81,15 @@ export function rateValues(rates: readonly string[]): Record<string, string> {
  * concessional rate, or a name that was mistyped — is left exactly as written
  * rather than replaced with a blank. A visible {{rate.studnet}} is a typo
  * someone can see and fix; an empty gap in a sentence about money is not.
+ *
+ * Every public string passes through here, so this is also where a helpline
+ * number that has since changed is brought up to date.
  */
 export function fillTokens(
   text: string,
   values: Record<string, string>
 ): string {
-  return text.replace(TOKEN_PATTERN, (whole, name: string) => {
+  return withCurrentHelplines(text).replace(TOKEN_PATTERN, (whole, name: string) => {
     const value = values[name.toLowerCase()];
     return value ?? whole;
   });

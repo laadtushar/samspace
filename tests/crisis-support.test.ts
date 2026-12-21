@@ -21,7 +21,7 @@ describe("crisis support", () => {
     // Unchanged in the move. Which services to name is a clinical decision.
     expect(defaultContent.crisis.helplines).toEqual([
       { name: "iCall", number: "9152987821", note: "" },
-      { name: "Vandrevala Foundation", number: "1860-2662-345", note: "24/7" },
+      { name: "Vandrevala Foundation", number: "+91 9999 666 555", note: "24/7" },
     ]);
     expect(defaultContent.crisis.notice).toContain("not crisis or emergency care");
   });
@@ -64,9 +64,7 @@ describe("crisis support", () => {
     // The one section that must not be able to render empty: a storage failure
     // has to leave the numbers up, not take them down.
     expect(component).toContain("FALLBACK_CRISIS");
-    for (const number of ["9152987821", "1860-2662-345"]) {
-      expect(component, number).toContain(number);
-    }
+    expect(component).toMatch(/helplines: \[\s*ICALL,\s*VANDREVALA,?\s*\]/);
   });
 
   it("offers every helpline as something to tap", () => {
@@ -78,9 +76,9 @@ describe("crisis support", () => {
 
   it("no longer keeps a second copy of the numbers in the component", () => {
     const component = read("components/SessionInfo.tsx");
-    // Present once, as the fallback — not a second time in the markup.
-    const occurrences = component.split("9152987821").length - 1;
-    expect(occurrences).toBe(1);
+    // The numbers live in lib/helplines.ts; typing one here would be a copy
+    // that a change of number could miss.
+    expect(component).not.toMatch(/9152987821|9999 ?666 ?555/);
   });
 });
 
