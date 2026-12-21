@@ -13,7 +13,7 @@ import { defaultContent, toPublicContent } from "@/lib/content";
 import { serializeJsonLd } from "@/lib/site";
 import { safeProfileUrl, safeLinkHref } from "@/lib/validation";
 import { safeWhatsappLink } from "@/lib/whatsapp";
-import { splitStatements } from "../scripts/migrate.mjs";
+import { splitStatements, migratesIn } from "../scripts/migrate.mjs";
 import { encryptJson, decryptJson, isEncrypted } from "@/lib/crypto";
 
 describe("email escaping", () => {
@@ -990,5 +990,17 @@ describe("the sliding scale is quoted consistently", () => {
     // scale in the services card, the FAQ and the assurances; each post closes
     // with it.
     expect(quoted).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("which builds migrate", () => {
+  it("leaves the live schema alone outside a production build", () => {
+    expect(migratesIn({ VERCEL_ENV: "preview" })).toBe(false);
+    expect(migratesIn({ VERCEL_ENV: "development" })).toBe(false);
+  });
+
+  it("migrates in production, and off Vercel", () => {
+    expect(migratesIn({ VERCEL_ENV: "production" })).toBe(true);
+    expect(migratesIn({})).toBe(true);
   });
 });

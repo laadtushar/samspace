@@ -34,7 +34,9 @@ Every variable is documented in [`.env.example`](.env.example). The two that
 must be set for the site to be usable in production:
 
 - `DATABASE_URL` — Neon Postgres. Migrations run from the build script, so a
-  deployment without it fails at build rather than quietly at runtime.
+  deployment without it fails at build rather than quietly at runtime. Only
+  production builds migrate: preview deployments read the live database, so an
+  unmerged branch must not change its schema.
 - `ADMIN_PASSWORD` — the bootstrap way into the dashboard, and only until the
   first real account exists. Once one administrator has a password and is
   enabled it stops being accepted, because keeping it alive alongside real
