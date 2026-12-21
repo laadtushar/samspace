@@ -68,8 +68,8 @@ function sign(payload: string): string {
   return createHmac("sha256", sessionSecret()).update(payload).digest("hex");
 }
 
-function setCookie(value: string): void {
-  cookies().set(COOKIE_NAME, value, {
+async function setCookie(value: string): Promise<void> {
+  (await cookies()).set(COOKIE_NAME, value, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -124,9 +124,9 @@ export function verifyPassword(candidate: unknown): boolean {
   return safeEqual(candidate, expected);
 }
 
-export function startLegacySession(): void {
+export async function startLegacySession(): Promise<void> {
   const payload = `l.${Date.now() + SESSION_TTL_MS}`;
-  setCookie(`${payload}.${sign(payload)}`);
+  await setCookie(`${payload}.${sign(payload)}`);
 }
 
 // ─── Account sessions ──────────────────────────────
@@ -137,7 +137,7 @@ export async function startUserSession(
 ): Promise<void> {
   const sessionId = await createSession(userId, userAgent);
   const payload = `u.${sessionId}`;
-  setCookie(`${payload}.${sign(payload)}`);
+  await setCookie(`${payload}.${sign(payload)}`);
 }
 
 /**
@@ -149,7 +149,7 @@ export async function startUserSession(
 export async function currentAdmin(): Promise<AdminIdentity | null> {
   let raw: string | undefined;
   try {
-    raw = cookies().get(COOKIE_NAME)?.value;
+    raw = (await cookies()).get(COOKIE_NAME)?.value;
   } catch {
     return null;
   }
@@ -218,7 +218,7 @@ export async function endSession(): Promise<void> {
     }
   }
   try {
-    cookies().delete(COOKIE_NAME);
+    (await cookies()).delete(COOKIE_NAME);
   } catch {
     // Nothing to clear.
   }

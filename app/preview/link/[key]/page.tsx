@@ -15,20 +15,22 @@ import PreviewDocument from "@/components/PreviewDocument";
 // than when some cache happens to expire.
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { key: string };
+  params: Promise<{ key: string }>;
 }): Promise<Metadata> {
-  return linkPreviewMetadata(params.key);
+  const { key } = await params;
+  return linkPreviewMetadata(key);
 }
 
 export default async function SharedPreview({
   params,
 }: {
-  params: { key: string };
+  params: Promise<{ key: string }>;
 }) {
-  const found = await linkPreview(params.key);
+  const { key } = await params;
+  const found = await linkPreview(key);
   if (!found) notFound();
   return (
     <PreviewDocument

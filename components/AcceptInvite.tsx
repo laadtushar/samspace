@@ -135,6 +135,8 @@ export default function AcceptInvite({ token }: { token: string }) {
               Sign in with your email and the password you just chose. A six-digit
               code will be emailed to you each time.
             </p>
+            {/* A full load, so the dashboard starts from a clean state. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/admin"
               className="block w-full bg-forest text-cream font-sans text-sm font-medium py-3.5 rounded-xl hover:bg-forest-deep transition-colors"

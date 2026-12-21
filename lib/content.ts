@@ -314,7 +314,7 @@ export async function saveContent(content: SiteContent): Promise<void> {
  */
 export function bustCache(tag: string): void {
   try {
-    revalidateTag(tag);
+    revalidateTag(tag, { expire: 0 });
   } catch {
     // Saved either way.
   }

@@ -267,7 +267,7 @@ const jsonLd = {
   };
 
   return (
-    <html lang="en-IN" className="scroll-smooth">
+    <html lang="en-IN" className="scroll-smooth" data-scroll-behavior="smooth">
       <head>
         {botIdActive && <BotIdClient protect={botProtectedRoutes} />}
         <script

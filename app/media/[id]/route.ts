@@ -19,15 +19,16 @@ const A_YEAR = 60 * 60 * 24 * 365;
 
 export async function GET(
   _req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   let image;
   try {
-    image = await readImage(params.id);
+    image = await readImage(id);
   } catch (error) {
     // A database that cannot be read is not a missing image, and saying "404"
     // would invite whoever is looking to conclude the picture was deleted.
-    log.error("image.unreadable", { id: params.id, ...errorFields(error) });
+    log.error("image.unreadable", { id, ...errorFields(error) });
     return new Response("Image temporarily unavailable", { status: 503 });
   }
 

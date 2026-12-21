@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactElement } from "react";
+
 /**
  * Follow links.
  *
@@ -69,7 +71,7 @@ export default function SocialLinks({
   const links = [
     { href: instagram, label: "Instagram", Mark: InstagramMark },
     { href: linkedin, label: "LinkedIn", Mark: LinkedInMark },
-  ].filter((l): l is { href: string; label: string; Mark: () => JSX.Element } =>
+  ].filter((l): l is { href: string; label: string; Mark: () => ReactElement } =>
     Boolean(l.href)
   );
 

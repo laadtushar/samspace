@@ -165,9 +165,9 @@ describe("signed-in previews", () => {
       ["app/preview/blog/[slug]/page.tsx", "post"],
     ]) {
       const source = read(route);
-      expect(source, route).toContain(`adminPreview("${kind}", params.slug)`);
+      expect(source, route).toContain(`adminPreview("${kind}", slug)`);
       expect(source, route).toContain("if (!target) notFound();");
-      expect(source, route).toContain(`adminPreviewMetadata("${kind}", params.slug)`);
+      expect(source, route).toContain(`adminPreviewMetadata("${kind}", slug)`);
       expect(source, route).toContain('mode="admin"');
     }
     const banner = read("components/PreviewBanner.tsx");
@@ -202,7 +202,7 @@ describe("the public address of a page", () => {
 
   it("is wired to the published-only lookup, never to the any-status one", () => {
     const source = read("app/[slug]/page.tsx");
-    expect(source).toContain("getPublishedPageBySlug(params.slug)");
+    expect(source).toContain("getPublishedPageBySlug(slug)");
     expect(source).toContain("if (!stored) notFound();");
     expect(source).not.toMatch(/getPageBySlug|getPageById|currentAdmin|cookies\(/);
   });
@@ -263,9 +263,9 @@ describe("shared links", () => {
 
   it("is wired so that nothing found is a 404, with the link banner otherwise", () => {
     const source = read("app/preview/link/[key]/page.tsx");
-    expect(source).toContain("linkPreview(params.key)");
+    expect(source).toContain("linkPreview(key)");
     expect(source).toContain("if (!found) notFound();");
-    expect(source).toContain("linkPreviewMetadata(params.key)");
+    expect(source).toContain("linkPreviewMetadata(key)");
     expect(source).toContain('mode="link"');
   });
 });
