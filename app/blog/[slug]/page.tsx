@@ -5,7 +5,10 @@ import { getCachedPublishedPosts, getPublishedPostBySlug } from "@/lib/blog";
 import { SITE_URL, serializeJsonLd, absoluteUrl, withoutSiteSuffix, pageTitle } from "@/lib/site";
 import { AUTHOR, AUTHOR_REFERENCE } from "@/lib/author";
 import { publicContent } from "@/lib/content";
-import { publicPost } from "@/lib/posts-public";
+import { publicPost, publicPosts } from "@/lib/posts-public";
+import { relatedPosts } from "@/lib/related-posts";
+import { isNextSignal } from "@/lib/next-signals";
+import RelatedPosts from "@/components/RelatedPosts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PostArticle from "@/components/PostArticle";
@@ -64,9 +67,14 @@ export default async function BlogPostPage({
 }: {
   params: { slug: string };
 }) {
-  const [stored, content] = await Promise.all([
+  const [stored, content, published] = await Promise.all([
     getPublishedPostBySlug(params.slug),
     publicContent(),
+    // Suggestions are an extra: failing to list them must not cost the post.
+    getCachedPublishedPosts().catch((error) => {
+      if (isNextSignal(error)) throw error;
+      return [];
+    }),
   ]);
   if (!stored) notFound();
 
@@ -82,6 +90,10 @@ export default async function BlogPostPage({
   const post = publicPost(stored, content.slidingScale);
 
   const url = `${SITE_URL}/blog/${post.slug}`;
+  const related = publicPosts(
+    relatedPosts(stored, published),
+    content.slidingScale
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -127,6 +139,7 @@ export default async function BlogPostPage({
       <Navbar />
       <main className="bg-cream min-h-screen">
         <PostArticle post={post} />
+        <RelatedPosts posts={related} />
       </main>
       <Footer
         instagram={content.social?.instagram}

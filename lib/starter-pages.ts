@@ -1,5 +1,4 @@
 import { CRISIS_SUPPORT_ABROAD } from "@/lib/starter-posts";
-import { toConfirm } from "@/lib/page-format";
 
 /**
  * Pages that ship with the site.
@@ -52,20 +51,20 @@ A therapist abroad can be skilled and kind and still need these things explained
 
 - Online sessions of {{session.length}}
 - In English or Hindi
-- Booked online ${toConfirm("how booking shows times to someone in another time zone")}
-- Sliding-scale fees, {{rate.range}} ${toConfirm("the currency fees are charged in, and how clients abroad pay")}
+- Booked online
+- Sliding-scale fees, {{rate.range}}
 
-[Book a first session](/?intake=true)
+[Book a first session](/?intake=true), read [more about me](/about), or see [common questions](/#faq).
 
 ## Questions
 
-### Can I see an Indian therapist while living in the US, UK or Canada?
+### I live outside India. Can we work together?
 
-${toConfirm("Priyanka's wording on working with clients who live abroad")}
+Mention which country you live in on the form, and we'll talk about whether I can work with you before your first session.
 
 ### Is it confidential?
 
-${toConfirm("Priyanka's wording on confidentiality")}
+What you share stays between us, and is used only for your therapeutic care. The limits to this are the standard ones: situations where there's a serious risk of harm to you or someone else.
 
 ### What if I'm in crisis?
 

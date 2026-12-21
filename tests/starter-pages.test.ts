@@ -8,10 +8,10 @@ import { defaultContent } from "@/lib/default-content";
 /**
  * The pages that ship with the site, and the import that adds them.
  *
- * The first one is a draft landing page with facts the practitioner has not
- * yet confirmed. What matters most is that those facts are unmistakably
- * unfinished, cannot be published while they are, and that nothing typed in
- * here can drift from the dashboard's own numbers.
+ * The first one is the landing page for Indians living abroad. What matters most
+ * is that it claims nothing the practitioner has not already said elsewhere on
+ * the site, and that nothing typed in here can drift from the dashboard's own
+ * numbers.
  */
 
 const abroad = STARTER_PAGES.find((p) => p.slug === "therapy-for-indians-abroad")!;
@@ -31,20 +31,26 @@ describe("the page for Indians living abroad", () => {
     expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
   });
 
-  it("cannot be published while anything is still to confirm", () => {
-    expect(pageSchema.safeParse({ ...abroad, status: "published" }).success).toBe(false);
+  it("has nothing left to confirm, so it can be published", () => {
+    expect(unconfirmedPlaceholders(abroad.content)).toEqual([]);
+    expect(pageSchema.safeParse({ ...abroad, status: "published" }).success).toBe(true);
   });
 
-  it("marks each unconfirmed fact as a visible placeholder", () => {
-    const placeholders = unconfirmedPlaceholders(abroad.content).join("\n");
-    expect(unconfirmedPlaceholders(abroad.content)).toHaveLength(4);
-    expect(placeholders).toMatch(/time zone/i);
-    expect(placeholders).toMatch(/currency/i);
-    expect(placeholders).toMatch(/pay/i);
-    expect(placeholders).toMatch(/clients who live abroad/i);
-    expect(placeholders).toMatch(/confidentiality/i);
-    // Bold as well as bracketed, so it cannot be skimmed past on the page.
-    expect(abroad.content).toMatch(/\*\*\[To confirm: [^\]]+\]\*\*/);
+  it("answers confidentiality in the words the homepage already uses", () => {
+    const faq = defaultContent.faq.items.find((i) => i.question === "Is what I share confidential?")!;
+    // The same two sentences, bar the "Yes." and the dash before the exception.
+    for (const sentence of [
+      "What you share stays between us, and is used only for your therapeutic care.",
+      "situations where there's a serious risk of harm to you or someone else.",
+    ]) {
+      expect(faq.answer).toContain(sentence);
+      expect(abroad.content).toContain(sentence);
+    }
+  });
+
+  it("promises nothing about licensing, payment or time zones", () => {
+    expect(abroad.content).not.toMatch(/licen[cs]|regist|UPI|PayPal|currency|time ?zone/i);
+    expect(abroad.content).toContain("before your first session");
   });
 
   it("quotes fees only as {{rate.range}}, never as a typed figure", () => {
@@ -71,8 +77,10 @@ describe("the page for Indians living abroad", () => {
     expect(abroad.content).toContain("1860-2662-345");
   });
 
-  it("links to the related posts and to booking", () => {
+  it("links to the related posts, the existing pages and booking", () => {
     for (const href of [
+      "/about",
+      "/#faq",
       "/blog/study-abroad-reality-indian-students",
       "/blog/long-distance-relationship-india-abroad",
       "/blog/boundaries-with-indian-parents",
