@@ -6,6 +6,7 @@ import { log } from "@/lib/log";
 import { firstIssue } from "@/lib/validation";
 import { pageSchema } from "@/lib/page-format";
 import { getAllPages, getPageBySlug, savePage, deletePage } from "@/lib/pages";
+import { publishedCopyError } from "@/lib/token-check-server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,12 @@ export async function POST(req: Request) {
   const parsed = pageSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  }
+
+  // Drafts can hold anything; what goes public cannot show a bare placeholder.
+  if (parsed.data.status === "published") {
+    const error = await publishedCopyError("page", parsed.data);
+    if (error) return NextResponse.json({ error }, { status: 400 });
   }
 
   const previousSlug =
