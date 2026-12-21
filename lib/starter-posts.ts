@@ -18,6 +18,7 @@
  * phrase that makes a good headline, and the two want different things.
  */
 
+import { ICALL, VANDREVALA } from "@/lib/helplines";
 import { toConfirm } from "@/lib/placeholders";
 
 export interface StarterPost {
@@ -34,7 +35,7 @@ export interface StarterPost {
 
 const CRISIS_NOTE = `---
 
-*If you're in immediate distress or having thoughts of self-harm, please reach out for emergency support: iCall 9152987821, or Vandrevala Foundation 1860-2662-345 (24/7). This post is educational and isn't a substitute for individual care.*`;
+*If you're in immediate distress or having thoughts of self-harm, please reach out for emergency support: iCall ${ICALL.number}, or Vandrevala Foundation ${VANDREVALA.number} (24/7). This post is educational and isn't a substitute for individual care.*`;
 
 /**
  * What to do in a crisis, for a reader who may be outside India. Someone abroad
@@ -46,7 +47,7 @@ const CRISIS_NOTE = `---
  * exactly the same thing (lib/starter-pages.ts) rather than a near-copy.
  */
 export const CRISIS_SUPPORT_ABROAD =
-  "If you're in immediate distress or having thoughts of self-harm, please reach out to emergency services in your current country. You can also contact iCall at 9152987821, or Vandrevala Foundation at 1860-2662-345 (24/7).";
+  `If you're in immediate distress or having thoughts of self-harm, please reach out to emergency services in your current country. You can also contact iCall at ${ICALL.number}, or Vandrevala Foundation at ${VANDREVALA.number} (24/7).`;
 
 /** The same note as CRISIS_NOTE, for a post a reader may be reading from abroad. */
 const CRISIS_NOTE_ABROAD = `---
@@ -432,7 +433,7 @@ But if you're reading this because some part of you is already wondering whether
 
 **It can't tell the difference between reassurance and treatment.** Asking the same worry five different ways and getting calm, reasonable answers each time can feel like progress. Often it's the opposite: it's the same reassurance-seeking loop anxiety runs on, just with an infinitely patient, always-available partner for it. The relief is real but short-lived, and it can end up feeding the exact pattern that's meant to be resolving. If that loop is familiar, [overthinking versus anxiety](/blog/overthinking-vs-anxiety) covers why it doesn't respond to being reasoned with, however good the reasoning is.
 
-**Genuine risk in a real crisis.** This is the part that matters most and gets said the least clearly. If what you're going through moves toward real crisis territory, a chatbot cannot reliably recognise that or respond the way a trained person would, and there have been documented cases of exactly this failing badly. If you are ever having thoughts of harming yourself, that is not a moment for a chat window. Call iCall at 9152987821 or Vandrevala Foundation at 1860-2662-345, available 24/7.
+**Genuine risk in a real crisis.** This is the part that matters most and gets said the least clearly. If what you're going through moves toward real crisis territory, a chatbot cannot reliably recognise that or respond the way a trained person would, and there have been documented cases of exactly this failing badly. If you are ever having thoughts of harming yourself, that is not a moment for a chat window. Call iCall at ${ICALL.number} or Vandrevala Foundation at ${VANDREVALA.number}, available 24/7.
 
 ## A rough way to tell where you're at
 

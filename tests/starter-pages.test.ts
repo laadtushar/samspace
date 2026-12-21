@@ -74,7 +74,7 @@ describe("the page for Indians living abroad", () => {
     const emergency = abroad.content.indexOf("emergency services in your current country");
     expect(emergency).toBeGreaterThan(-1);
     expect(abroad.content.indexOf("9152987821")).toBeGreaterThan(emergency);
-    expect(abroad.content).toContain("1860-2662-345");
+    expect(abroad.content).toContain("+91 9999 666 555");
   });
 
   it("links to the related posts, the existing pages and booking", () => {
@@ -106,7 +106,7 @@ describe("sharing the crisis sentence did not change the posts", () => {
   it("leaves the study-abroad post's note word for word as it was", () => {
     const post = STARTER_POSTS.find((p) => p.slug === "study-abroad-reality-indian-students")!;
     expect(post.content.endsWith(
-      "*If you're in immediate distress or having thoughts of self-harm, please reach out to emergency services in your current country. You can also contact iCall at 9152987821, or Vandrevala Foundation at 1860-2662-345 (24/7). This post is educational and isn't a substitute for individual care.*"
+      "*If you're in immediate distress or having thoughts of self-harm, please reach out to emergency services in your current country. You can also contact iCall at 9152987821, or Vandrevala Foundation at +91 9999 666 555 (24/7). This post is educational and isn't a substitute for individual care.*"
     )).toBe(true);
   });
 });

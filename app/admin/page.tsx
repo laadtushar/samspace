@@ -3883,7 +3883,7 @@ function HelplinesEditor({
           <input
             value={line.number || ""}
             onChange={(e) => update(i, { number: e.target.value })}
-            // Not restricted to digits: 1860-2662-345 is how a person reads it
+            // Not restricted to digits: +91 9999 666 555 is how a person reads it
             // back, and the tel: link strips the rest.
             inputMode="tel"
             placeholder="9152987821"

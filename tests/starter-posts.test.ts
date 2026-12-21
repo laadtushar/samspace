@@ -151,7 +151,7 @@ describe("the writing itself", () => {
     for (const post of STARTER_POSTS) {
       if (post.slug === EXAM_GUIDE) continue;
       expect(post.content, post.slug).toContain("9152987821");
-      expect(post.content, post.slug).toContain("1860-2662-345");
+      expect(post.content, post.slug).toContain("+91 9999 666 555");
     }
   });
 

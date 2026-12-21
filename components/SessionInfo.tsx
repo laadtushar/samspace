@@ -1,3 +1,4 @@
+import { ICALL, VANDREVALA } from "@/lib/helplines";
 import { Clock, Laptop, Lock, Phone, TriangleAlert } from "lucide-react";
 import AnimatedSection from "./AnimatedSection";
 import Reveal from "./Reveal";
@@ -38,8 +39,8 @@ const FALLBACK_CRISIS = {
   notice:
     "These sessions are not crisis or emergency care. If you are experiencing severe distress, suicidal thoughts, or require emergency support, please seek immediate help.",
   helplines: [
-    { name: "iCall", number: "9152987821", note: "" },
-    { name: "Vandrevala Foundation", number: "1860-2662-345", note: "24/7" },
+    ICALL,
+    VANDREVALA,
   ],
 };
 
