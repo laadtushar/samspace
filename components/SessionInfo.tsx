@@ -9,7 +9,7 @@ const SHIPPED_SESSION_LENGTH = "45–50 minutes";
 const statsFor = (sessionLength: string) => [
   { icon: Clock, label: "Duration", value: sessionLength },
   { icon: Laptop, label: "Mode", value: "Online Only" },
-  { icon: Lock, label: "Privacy", value: "Fully Confidential" },
+  { icon: Lock, label: "Privacy", value: "Confidential" },
 ];
 
 interface SessionInfoProps {
