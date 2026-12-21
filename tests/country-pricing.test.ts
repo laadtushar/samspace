@@ -14,7 +14,6 @@ import {
   type CountryRule,
 } from "@/lib/country-pricing";
 import { pricingFor } from "@/lib/pricing";
-import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { PRACTICE_CURRENCY } from "@/lib/money";
 import type { FxRate } from "@/lib/convert";
 
@@ -26,7 +25,8 @@ import type { FxRate } from "@/lib/convert";
  * must not change what anyone else pays.
  */
 
-const SCALE = [...DEFAULT_SLIDING_SCALE];
+// A scale with a concessional row: not the shipped default, still supported.
+const SCALE = ["₹500 (Student)", "₹800", "₹900", "₹1000"];
 const rule = (extra: Partial<CountryRule> = {}): CountryRule => ({
   ...defaultRule("AE"),
   ...extra,

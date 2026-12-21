@@ -149,7 +149,9 @@ and shows a banner saying so — it opens during an outage rather than locking i
 owner out, and the protection moves to the save, which is then a decision rather
 than an accident.
 
-## Sliding scale and the student rate
+## Sliding scale
+
+The shipped scale is ₹800, ₹900 and ₹1000, with no concessional rate.
 
 Rates are configured in the dashboard as one row each — an amount and an
 optional label. A row cannot hold two rates, which a textarea could: a missed
@@ -166,17 +168,17 @@ published post:
 
 | Token | Resolves to |
 | --- | --- |
-| `{{rate.range}}` | the full scale, e.g. `₹500–₹1000` |
+| `{{rate.range}}` | the full scale, e.g. `₹800–₹1000` |
 | `{{rate.lowest}}` | the lowest rate |
 | `{{rate.highest}}` | the highest rate |
-| `{{rate.student}}` | the concessional rate, if there is one |
+| `{{rate.student}}` | the concessional rate, only if a row is labelled `(Student)` |
 | `{{rate.band}}` | the full-rate band, e.g. `₹800–₹1000` |
 | `{{rate.standard}}` | the lowest full rate, e.g. `₹800` |
 
-The last two exist because the scale describes two ranges, not one: the whole of
-it, and what is left once the concessional rate is set aside. Copy saying
-"students pay X, everyone else Y–Z" needs both, and `{{rate.lowest}}` is the
-student rate.
+The last two matter only with a concessional rate on the scale, which then
+describes two ranges: the whole of it, and what is left once that rate is set
+aside. Without one, `{{rate.band}}` equals `{{rate.range}}` and
+`{{rate.standard}}` equals `{{rate.lowest}}`.
 
 They work in site content and in post bodies and excerpts, and resolve on the
 way out to the public site — not in `getContent`, because the dashboard has to
@@ -184,11 +186,14 @@ see the token to edit it. A token with nothing behind it stays visible rather
 than rendering blank, so a typo is something you can see.
 
 Existing copy with literal figures keeps working; nothing was migrated.
-Anything with `(Student)` in the label is treated as the concessional rate: a
-person choosing it is shown a short note explaining who the rate is funded by
+A concessional rate is optional. Anything with `(Student)` in the label is
+treated as one: a person choosing it is shown a short note explaining who the rate is funded by
 and asked to confirm they're a student. The API enforces the same rule, so a
 request that skips the form cannot claim the rate either. Nobody choosing
 another rate ever sees that step.
+
+Before removing a concessional row, edit any copy that uses `{{rate.student}}`:
+with no such row the token has nothing behind it and shows as written.
 
 ### Changing a rate that is already published
 

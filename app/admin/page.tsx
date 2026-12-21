@@ -1777,7 +1777,7 @@ export default function AdminPage() {
                           }}
                         />
                         <ContentField
-                          label="Price (e.g. ₹500–₹1000 or leave empty)"
+                          label="Price (e.g. {{rate.range}}, a fixed amount, or leave empty)"
                           value={item.price || ""}
                           onChange={(v) => {
                             const items = [...(content as any).services.items];
@@ -1985,7 +1985,11 @@ export default function AdminPage() {
                                 </label>
                                 <input
                                   defaultValue={c.agreed_rate ?? ""}
-                                  placeholder={c.student_rate ? "₹500 (Student)" : "₹800"}
+                                  placeholder={
+                                    c.student_rate
+                                      ? "Their agreed student rate"
+                                      : ((content?.slidingScale as string[] | undefined)?.[0] ?? "")
+                                  }
                                   onBlur={(e) =>
                                     e.target.value !== (c.agreed_rate ?? "") &&
                                     saveClient(c.id, { agreed_rate: e.target.value })
@@ -2454,7 +2458,7 @@ export default function AdminPage() {
                       }
                     />
                     <ContentField
-                      label="Student rate note (shown when a student rate is picked)"
+                      label="Student rate note (only shown if a rate is labelled Student)"
                       value={(content as any).studentNote || ""}
                       onChange={(v) => setContent({ ...content, studentNote: v })}
                       textarea
@@ -3473,8 +3477,9 @@ function RatesEditor({
         Session rates
       </p>
       <p className="font-sans text-xs text-forest/40 mb-3">
-        Label one of them <strong>Student</strong> to mark it concessional — that
-        is what triggers the honesty step in the intake form.
+        No student rate is offered by default. Labelling a row{" "}
+        <strong>Student</strong> marks it concessional and adds a confirmation
+        step to the intake form.
       </p>
 
       <ul className="space-y-2 mb-3">
@@ -4032,7 +4037,7 @@ function RepriceEverywhere() {
         ? "Both amounts are the same."
         : valid
           ? ""
-          : "Enter whole amounts, e.g. 500 and 600.";
+          : "Enter whole amounts, e.g. 800 and 900.";
 
   const run = async (dryRun: boolean) => {
     setBusy(true);
@@ -4087,7 +4092,7 @@ function RepriceEverywhere() {
             setFrom(v);
             setPreview(null);
           }}
-          placeholder="500"
+          placeholder="800"
           label="Rate to replace"
         />
         <span className="font-sans text-sm text-forest/40" aria-hidden="true">

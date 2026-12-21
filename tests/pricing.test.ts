@@ -6,7 +6,6 @@ import {
   CONVERTED_NOTE,
   HOME_COUNTRY,
 } from "@/lib/pricing";
-import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { PRACTICE_CURRENCY } from "@/lib/money";
 import type { FxRate } from "@/lib/convert";
 import type { PricingOptions } from "@/lib/pricing";
@@ -20,7 +19,8 @@ import type { CountryRule } from "@/lib/country-pricing";
  * are in depends on whether there is a rate worth quoting. Most of these tests
  * exist to hold them apart.
  */
-const SCALE = [...DEFAULT_SLIDING_SCALE];
+// A scale with a concessional row: not the shipped default, still supported.
+const SCALE = ["₹500 (Student)", "₹800", "₹900", "₹1000"];
 const fresh = (currency: string, perRupee: number): FxRate => ({
   currency,
   perRupee,

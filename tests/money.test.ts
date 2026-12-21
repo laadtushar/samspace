@@ -100,25 +100,23 @@ describe("everything that used to type a rupee sign", () => {
     expect(formatRate("")).toBe("");
   });
 
-  it("ships the same scale it always did", () => {
+  it("ships one band and no concessional rate", () => {
     expect([...DEFAULT_SLIDING_SCALE]).toEqual([
-      "₹500 (Student)",
       "₹800",
       "₹900",
       "₹1000",
     ]);
   });
 
-  it("builds the range the same way it always did", () => {
-    expect(priceRangeOf([...DEFAULT_SLIDING_SCALE])).toBe("₹500–₹1000");
+  it("builds the range from the shipped scale", () => {
+    expect(priceRangeOf([...DEFAULT_SLIDING_SCALE])).toBe("₹800–₹1000");
   });
 
-  it("resolves the tokens to the same strings they always did", () => {
+  it("resolves the tokens of the shipped scale", () => {
     expect(rateValues([...DEFAULT_SLIDING_SCALE])).toEqual({
-      "rate.range": "₹500–₹1000",
-      "rate.lowest": "₹500",
+      "rate.range": "₹800–₹1000",
+      "rate.lowest": "₹800",
       "rate.highest": "₹1000",
-      "rate.student": "₹500",
       "rate.band": "₹800–₹1000",
       "rate.standard": "₹800",
     });

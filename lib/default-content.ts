@@ -128,7 +128,10 @@ export interface SiteContent {
    * stored content is already keyed by.
    */
   calendlyUrl: string;
-  /** Honest note shown when someone picks a student-labelled rate. */
+  /**
+   * Honest note shown when someone picks a student-labelled rate. Unused unless
+   * the scale has one; kept filled so adding a Student row never shows a blank.
+   */
   studentNote: string;
 }
 
@@ -238,7 +241,7 @@ export const defaultContent: SiteContent = {
       {
         question: "How much does a session cost?",
         answer:
-          "Sessions run on a sliding scale of {{rate.range}}. If you're earning, you choose anywhere in {{rate.band}} — whichever rate matches your financial situation, and there's no judgement either way. The {{rate.student}} rate is reserved for students without an independent income, and it's funded by the people who choose to pay more.",
+          "Sessions run on a sliding scale of {{rate.range}}. Choose whichever rate matches your financial situation — there's no judgement either way.",
       },
       {
         question: "Are sessions online?",
@@ -341,8 +344,8 @@ export const defaultContent: SiteContent = {
     ],
   },
   /*
-    The only place a therapy rate is typed. Copy elsewhere says {{rate.range}},
-    {{rate.band}} or {{rate.student}} and is filled in from here on the way out
+    The only place a therapy rate is typed. Copy elsewhere says {{rate.range}}
+    (or another rate token, see lib/tokens.ts) and is filled in from here on the way out
     to the public site, so a price cannot be changed in one place and left
     behind in another.
   */

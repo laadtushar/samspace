@@ -32,10 +32,10 @@ export interface TokenDoc {
 
 /** What can be written in copy, and what each one stands for. */
 export const TOKENS: TokenDoc[] = [
-  { token: "{{rate.range}}", describes: "The full scale, e.g. ₹500–₹1000" },
+  { token: "{{rate.range}}", describes: "The full scale, e.g. ₹800–₹1000" },
   { token: "{{rate.lowest}}", describes: "The lowest rate on the scale" },
   { token: "{{rate.highest}}", describes: "The highest rate on the scale" },
-  { token: "{{rate.student}}", describes: "The concessional rate, if there is one" },
+  { token: "{{rate.student}}", describes: "The concessional rate, only if a row is labelled Student" },
   { token: "{{rate.band}}", describes: "The full-rate band, e.g. ₹800–₹1000" },
   { token: "{{rate.standard}}", describes: "The lowest full rate, e.g. ₹800" },
 ];

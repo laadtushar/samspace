@@ -77,8 +77,10 @@ export function priceRangeOf(rates: readonly string[]): string {
 }
 
 /**
- * The scale the site ships with: one concessional rate for students, and a band
- * for everyone else.
+ * The scale the site ships with: one band for everyone, ₹800–₹1000.
+ *
+ * A concessional rate is still supported — label a row "(Student)" — but none
+ * is offered by default.
  *
  * It lives here rather than only in `defaultContent` because the intake form is
  * a client component — importing site content there would pull the storage
@@ -87,7 +89,6 @@ export function priceRangeOf(rates: readonly string[]): string {
  * the server serves.
  */
 export const DEFAULT_SLIDING_SCALE: readonly string[] = [
-  formatRate(500, "Student"),
   formatRate(800),
   formatRate(900),
   formatRate(1000),

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { previewFor } from "@/lib/country-preview";
 import { defaultRule, type CountryRule } from "@/lib/country-pricing";
-import { DEFAULT_SLIDING_SCALE } from "@/lib/rates";
 import { currenciesInUse } from "@/lib/country-currency";
 import type { FxRate } from "@/lib/convert";
 
@@ -14,7 +13,8 @@ import type { FxRate } from "@/lib/convert";
  * thing that actually stopped it.
  */
 
-const SCALE = [...DEFAULT_SLIDING_SCALE];
+// A scale with a concessional row: not the shipped default, still supported.
+const SCALE = ["₹500 (Student)", "₹800", "₹900", "₹1000"];
 const rule = (extra: Partial<CountryRule> = {}): CountryRule => ({
   ...defaultRule("AE"),
   ...extra,

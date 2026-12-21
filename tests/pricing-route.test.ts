@@ -14,7 +14,15 @@ const storedRule = vi.fn();
 
 vi.mock("@/lib/content", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/content")>();
-  return { ...actual, getCachedContent: () => siteContent() };
+  // The route reads publicContent, so that is what is stubbed. It keeps the
+  // real one's promise: an unreadable store is answered with the shipped copy.
+  return {
+    ...actual,
+    publicContent: () =>
+      siteContent().catch(() =>
+        actual.resolveContentTokens(actual.defaultContent)
+      ),
+  };
 });
 
 /*
@@ -56,7 +64,12 @@ const ask = (country?: string) =>
 beforeEach(() => {
   siteContent.mockReset().mockImplementation(async () => {
     const { defaultContent, resolveContentTokens } = await import("@/lib/content");
-    return resolveContentTokens(defaultContent);
+    // With a concessional row, so the who-may-take-it rules have something
+    // to act on. The shipped scale has none.
+    return {
+      ...resolveContentTokens(defaultContent),
+      slidingScale: ["₹500 (Student)", "₹800", "₹900", "₹1000"],
+    };
   });
   // No rate stored is the default, and the honest answer then is rupees.
   storedRate.mockReset().mockResolvedValue(null);
@@ -159,7 +172,7 @@ describe("when content cannot be read", () => {
     expect(res.status).toBe(200);
     const view = await res.json();
     expect(view.tiers.length).toBeGreaterThan(0);
-    expect(view.range).toBe("₹500–₹1000");
+    expect(view.range).toBe("₹800–₹1000");
   });
 });
 

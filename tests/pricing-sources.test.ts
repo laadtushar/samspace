@@ -343,7 +343,7 @@ describe("the prices published as structured data", () => {
   it("agrees with the scale the site ships with", () => {
     const price = pricingFrom(defaultContent);
     expect(price.range).toBe(priceRangeOf([...DEFAULT_SLIDING_SCALE]));
-    expect(price.lowest).toBe(500);
+    expect(price.lowest).toBe(800);
     expect(price.highest).toBe(1000);
   });
 });
