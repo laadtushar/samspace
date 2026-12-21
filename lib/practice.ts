@@ -125,7 +125,8 @@ export async function recordSubmission(
     insert into submissions (
       id, client_id, name, email, whatsapp, gender, age, education,
       preferred_language, concerns, sliding_scale, rate_amount, currency,
-      student_confirmed, scheduling, heard_from, heard_from_detail, created_at
+      student_confirmed, scheduling, heard_from, heard_from_detail,
+      consent_at, consent_text, created_at
     ) values (
       ${submission.id}, ${clientId}, ${submission.name}, ${email},
       ${submission.whatsapp || null}, ${submission.gender || null},
@@ -136,6 +137,8 @@ export async function recordSubmission(
       ${submission.scheduling || null},
       ${submission.heardFrom || null},
       ${submission.heardFrom === "other" ? submission.heardFromDetail || null : null},
+      ${submission.consentText ? submission.timestamp : null},
+      ${submission.consentText || null},
       ${submission.timestamp}
     )
     on conflict (id) do nothing
@@ -210,6 +213,52 @@ export async function updateClient(
   `) as unknown as ClientRow[];
 
   return rows[0] ?? null;
+}
+
+/**
+ * Erases one person: their record, everything they submitted and their
+ * sessions. There is no undo.
+ *
+ * The email has to match as well as the id, so a stale screen or a wrong id
+ * cannot take someone else. One statement, so it is all of it or none of it.
+ * Submissions are matched by email too: one whose link to the client was lost
+ * is still theirs.
+ *
+ * Returns what was removed, or null when no client matched.
+ */
+export async function deleteClient(
+  id: string,
+  email: string
+): Promise<{ submissions: number; sessions: number } | null> {
+  const rows = (await sql()`
+    with target as (
+      select id, email from clients
+      where id = ${id} and lower(email) = lower(${email.trim()})
+    ),
+    gone_submissions as (
+      delete from submissions s using target t
+      where s.client_id = t.id or lower(s.email) = lower(t.email)
+      returning s.id
+    ),
+    gone_sessions as (
+      delete from sessions s using target t
+      where s.client_id = t.id
+      returning s.id
+    ),
+    gone as (
+      delete from clients c using target t
+      where c.id = t.id
+      returning c.id
+    )
+    select
+      (select count(*)::int from gone) as clients,
+      (select count(*)::int from gone_submissions) as submissions,
+      (select count(*)::int from gone_sessions) as sessions
+  `) as unknown as { clients: number; submissions: number; sessions: number }[];
+
+  const [removed] = rows;
+  if (!removed?.clients) return null;
+  return { submissions: removed.submissions, sessions: removed.sessions };
 }
 
 // ─── Sessions ──────────────────────────────────────
@@ -408,6 +457,9 @@ export interface DashboardSubmission {
   /** Key from lib/referral.ts, or "" — not asked before migration 012. */
   heardFrom: string;
   heardFromDetail: string;
+  /** When consent was given, or "" — not asked before migration 015. */
+  consentAt: string;
+  consentText: string;
   clientId: string | null;
 }
 
@@ -419,7 +471,7 @@ export async function listSubmissionsForDashboard(): Promise<
     select id, client_id, name, email, gender, age, whatsapp, education,
            preferred_language, concerns, sliding_scale, rate_amount, currency,
            student_confirmed, scheduling, heard_from, heard_from_detail,
-           created_at
+           consent_at, consent_text, created_at
     from submissions
     order by created_at desc
     limit 1000
@@ -450,6 +502,10 @@ export async function listSubmissionsForDashboard(): Promise<
     scheduling: (r.scheduling as string) ?? "",
     heardFrom: (r.heard_from as string) ?? "",
     heardFromDetail: (r.heard_from_detail as string) ?? "",
+    consentAt: r.consent_at
+      ? new Date(r.consent_at as string).toISOString()
+      : "",
+    consentText: (r.consent_text as string) ?? "",
     clientId: r.client_id ? String(r.client_id) : null,
   }));
 }

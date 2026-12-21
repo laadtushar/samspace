@@ -3,7 +3,12 @@ import { isLikelyBot } from "@/lib/bot-check";
 import { log, newRef, errorFields } from "@/lib/log";
 import { dbConfigured } from "@/lib/db";
 import { recordSubmission } from "@/lib/practice";
-import { getCachedContent, type IntakeSubmission } from "@/lib/content";
+import {
+  getCachedContent,
+  resolveContentTokens,
+  type IntakeSubmission,
+} from "@/lib/content";
+import { consentWording } from "@/lib/consent";
 import { describeReferral } from "@/lib/referral";
 import { intakeSchema, firstIssue } from "@/lib/validation";
 import { rateLimit, clientKey, isSameOrigin } from "@/lib/rate-limit";
@@ -138,9 +143,8 @@ export async function POST(req: Request) {
     Checked against the scale as stored, not as displayed, and compared exactly:
     the form sends back the option it was given.
   */
-  const scale = await getCachedContent()
-    .then((content) => content.slidingScale)
-    .catch(() => [] as string[]);
+  const content = await getCachedContent().catch(() => null);
+  const scale = content?.slidingScale ?? [];
 
   // An empty scale means content could not be read. Refusing every booking
   // because storage hiccuped is the wrong trade; the other checks still apply.
@@ -167,10 +171,32 @@ export async function POST(req: Request) {
     );
   }
 
+  /*
+    What gets recorded as agreed has to be the wording in force. A page left
+    open across an edit would otherwise record consent to a retired sentence.
+    As with the rate, unreadable content does not turn the person away.
+  */
+  const { consent: _ticked, ...answers } = data;
+  if (
+    content &&
+    data.consentText !==
+      consentWording(resolveContentTokens(content).intakeForm)
+  ) {
+    log.warn("intake.rejected", { ref, reason: "consent_wording_changed" });
+    return NextResponse.json(
+      {
+        error:
+          "The consent wording has changed — please reload the page and read it again.",
+        ref,
+      },
+      { status: 400 }
+    );
+  }
+
   const submission: IntakeSubmission = {
     id: crypto.randomUUID(),
     timestamp: new Date().toISOString(),
-    ...data,
+    ...answers,
     studentConfirmed: studentRate,
   };
 

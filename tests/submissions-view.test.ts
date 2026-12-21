@@ -22,6 +22,8 @@ const stored = (over: Partial<ViewSubmission> = {}): ViewSubmission => ({
   timestamp: "2026-08-10T09:00:00.000Z",
   name: "Asha Rao",
   email: "asha@example.com",
+  consentAt: "",
+  consentText: "",
   gender: "Female",
   age: "24",
   whatsapp: "9999999999",

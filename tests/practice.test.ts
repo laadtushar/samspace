@@ -785,3 +785,89 @@ suite("a submission without an email", () => {
     expect(await sql()`select id from clients`).toHaveLength(0);
   });
 });
+
+suite("consent and erasure against a real database", () => {
+  let practice: typeof import("@/lib/practice");
+  let sql: typeof import("@/lib/db").sql;
+
+  const submission = (email: string, over: Record<string, unknown> = {}) =>
+    ({
+      id: crypto.randomUUID(),
+      timestamp: "2026-12-01T10:00:00.000Z",
+      name: "Asha Rao",
+      email,
+      gender: "Female",
+      age: "24",
+      whatsapp: "9999999999",
+      concerns: "Exam stress.",
+      slidingScale: "₹800",
+      ...over,
+    }) as never;
+
+  const count = async () => {
+    const [row] = await sql()`
+      select (select count(*)::int from clients) as clients,
+             (select count(*)::int from submissions) as submissions,
+             (select count(*)::int from sessions) as sessions
+    `;
+    return row;
+  };
+
+  beforeAll(async () => {
+    process.env.DATABASE_URL = url;
+    practice = await import("@/lib/practice");
+    ({ sql } = await import("@/lib/db"));
+    const { migrate } = await import("../scripts/migrate.mjs");
+    await migrate(url!);
+  });
+
+  beforeEach(async () => {
+    await sql()`delete from sessions`;
+    await sql()`delete from submissions`;
+    await sql()`delete from clients`;
+  });
+
+  it("keeps the consent wording and time, and neither for older records", async () => {
+    await practice.recordSubmission(
+      submission("asha@example.com", { consentText: "I agree." })
+    );
+    await practice.recordSubmission(submission("ben@example.com"));
+    const rows = await practice.listSubmissionsForDashboard();
+    const by = (email: string) => rows.find((r) => r.email === email)!;
+    expect(by("asha@example.com")).toMatchObject({
+      consentText: "I agree.",
+      consentAt: "2026-12-01T10:00:00.000Z",
+    });
+    expect(by("ben@example.com")).toMatchObject({ consentText: "", consentAt: "" });
+  });
+
+  it("erases one person completely and nobody else", async () => {
+    const asha = await practice.recordSubmission(submission("asha@example.com"));
+    await practice.recordSubmission(submission("ASHA@example.com"));
+    const ben = await practice.recordSubmission(submission("ben@example.com"));
+    for (const [clientId, startsAt] of [
+      [asha, "2027-01-01T10:00:00Z"],
+      [ben, "2027-01-02T10:00:00Z"],
+    ]) {
+      await practice.createSession({ clientId, startsAt });
+    }
+    // A submission whose link to the client was lost is still theirs.
+    await sql()`
+      insert into submissions (id, name, email)
+      values (${crypto.randomUUID()}, 'Asha Rao', 'asha@example.com')
+    `;
+
+    expect(await practice.deleteClient(asha, "Asha@Example.com")).toEqual({
+      submissions: 3,
+      sessions: 1,
+    });
+    expect(await count()).toEqual({ clients: 1, submissions: 1, sessions: 1 });
+  });
+
+  it("removes nothing when the email is not that client's", async () => {
+    const asha = await practice.recordSubmission(submission("asha@example.com"));
+    await practice.recordSubmission(submission("ben@example.com"));
+    expect(await practice.deleteClient(asha, "ben@example.com")).toBeNull();
+    expect(await count()).toEqual({ clients: 2, submissions: 2, sessions: 0 });
+  });
+});

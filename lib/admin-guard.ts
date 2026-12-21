@@ -33,7 +33,7 @@ export async function adminOrDenied(): Promise<
 }
 
 /**
- * Managing other administrators is an owner's job.
+ * Managing other administrators, and erasing a client, are an owner's job.
  *
  * A member who tries gets 403 rather than 401: they are signed in, and telling
  * them so is not a leak — they can see the dashboard either way.
@@ -47,7 +47,7 @@ export async function ownerOrDenied(): Promise<
     return {
       identity: null,
       denied: NextResponse.json(
-        { error: "Only an owner can manage administrators." },
+        { error: "Only an owner can do that." },
         { status: 403 }
       ),
     };

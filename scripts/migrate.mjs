@@ -149,8 +149,23 @@ export async function migrate(connectionString) {
   }
 }
 
+/**
+ * Preview deployments read the live database, so a migration run from one
+ * changes the live schema before anyone has approved the branch. On Vercel only
+ * the production build migrates; anywhere else VERCEL_ENV is unset and the
+ * runner behaves as before.
+ */
+export function migratesIn(env) {
+  return !env.VERCEL_ENV || env.VERCEL_ENV === "production";
+}
+
 // Only runs when invoked directly, so tests can import the splitter.
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (!migratesIn(process.env)) {
+    console.log(`migrate: ${process.env.VERCEL_ENV} build — skipping (only production migrates)`);
+    process.exit(0);
+  }
+
   const url =
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||

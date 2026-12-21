@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-guard";
+import { requireAdmin, ownerOrDenied } from "@/lib/admin-guard";
 import { dbConfigured } from "@/lib/db";
 import {
   listClients,
   clientSubmissions,
   updateClient,
+  deleteClient,
   CLIENT_STATUSES,
 } from "@/lib/practice";
 import { log, errorFields } from "@/lib/log";
@@ -74,6 +75,45 @@ export async function PATCH(req: Request) {
     log.error("client.update_failed", { id, ...errorFields(error) });
     return NextResponse.json(
       { error: "Could not save that change." },
+      { status: 500 }
+    );
+  }
+}
+
+/*
+  The email travels in the body, not the address: URLs are written to access
+  logs, and this one would name the person being erased.
+*/
+const deleteSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().trim().min(1).max(254),
+});
+
+/** Erases a client and everything held about them. Owners only; no undo. */
+export async function DELETE(req: Request) {
+  const { identity, denied } = await ownerOrDenied();
+  if (denied) return denied;
+
+  const parsed = deleteSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  }
+  const { id, email } = parsed.data;
+
+  try {
+    const removed = dbConfigured() ? await deleteClient(id, email) : null;
+    if (!removed) {
+      return NextResponse.json(
+        { error: "No client with that id and email" },
+        { status: 404 }
+      );
+    }
+    log.info("client.deleted", { id, by: identity.userId, ...removed });
+    return NextResponse.json({ success: true, removed });
+  } catch (error) {
+    log.error("client.delete_failed", { id, ...errorFields(error) });
+    return NextResponse.json(
+      { error: "Could not delete that client." },
       { status: 500 }
     );
   }
