@@ -3,6 +3,13 @@ import { defaultContent, getContent, saveContent } from "@/lib/content";
 import { log, errorFields } from "@/lib/log";
 import { requireAdmin } from "@/lib/admin-guard";
 import { siteContentSchema, firstIssue } from "@/lib/validation";
+import { getPublishedPosts } from "@/lib/blog";
+import { getPublishedPages } from "@/lib/pages";
+import {
+  unfilledInContent,
+  unfilledMessage,
+  unfilledRateTokens,
+} from "@/lib/token-check";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +51,41 @@ export async function GET() {
   }
 }
 
+/**
+ * Published posts and pages that these rates would leave with a placeholder
+ * showing, where the stored rates still fill it. Only what this save would
+ * newly break, so an older mistake in a post does not block every other edit.
+ *
+ * If they cannot be read the save goes ahead: refusing it would mean the
+ * practitioner cannot change the site during a fault elsewhere.
+ */
+async function publishedCopyThisWouldBreak(
+  rates: readonly string[]
+): Promise<{ where: string; token: string }[]> {
+  try {
+    const [stored, posts, pages] = await Promise.all([
+      getContent(),
+      getPublishedPosts(),
+      getPublishedPages(),
+    ]);
+    const published = [
+      ...posts.map((p) => ({ where: `the post "${p.title}"`, copy: p })),
+      ...pages.map((p) => ({ where: `the page "${p.title}"`, copy: p })),
+    ];
+    return published.flatMap(({ where, copy }) => {
+      const already = new Set(
+        unfilledRateTokens(copy, stored.slidingScale).map((f) => f.token)
+      );
+      return unfilledRateTokens(copy, rates)
+        .filter((f) => !already.has(f.token))
+        .map(({ token }) => ({ where, token }));
+    });
+  } catch (error) {
+    log.warn("admin.token_check_skipped", errorFields(error));
+    return [];
+  }
+}
+
 export async function POST(req: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
@@ -61,6 +103,14 @@ export async function POST(req: Request) {
   const parsed = siteContentSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  }
+
+  const unfilled = [
+    ...unfilledInContent(parsed.data),
+    ...(await publishedCopyThisWouldBreak(parsed.data.slidingScale)),
+  ];
+  if (unfilled.length > 0) {
+    return NextResponse.json({ error: unfilledMessage(unfilled) }, { status: 400 });
   }
 
   await saveContent(parsed.data);

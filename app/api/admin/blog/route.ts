@@ -5,6 +5,7 @@ import { log } from "@/lib/log";
 import { blogPostSchema, firstIssue } from "@/lib/validation";
 import { getAllPosts, getPostBySlug, savePost, deletePost } from "@/lib/blog";
 import { revalidatePath } from "next/cache";
+import { publishedCopyError } from "@/lib/token-check-server";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,12 @@ export async function POST(req: Request) {
   const parsed = blogPostSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
+  }
+
+  // Drafts can hold anything; what goes public cannot show a bare placeholder.
+  if (parsed.data.status === "published") {
+    const error = await publishedCopyError("post", parsed.data);
+    if (error) return NextResponse.json({ error }, { status: 400 });
   }
 
   const previousSlug =
